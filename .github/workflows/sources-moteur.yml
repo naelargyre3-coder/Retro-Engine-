@@ -10,12 +10,17 @@ jobs:
       - name: Rassembler les fichiers utiles
         run: |
           mkdir out
-          find ld/libretrodroid/src/main -type f | sort > out/liste-fichiers.txt
-          grep -rlE "ShaderManager|ShaderConfig" ld/libretrodroid/src/main --include=*.cpp --include=*.h --include=*.kt --include=*.java | while read f; do
-            cp "$f" "out/$(echo "$f" | tr '/' '_')"
+          J=ld/libretrodroid/src/main/java/com/swordfish/libretrodroid
+          : > out/fichiers-moteur.txt
+          for f in $(find ld/libretrodroid -name CMakeLists.txt -not -path "*/build/*") $J/ShaderConfig.kt $J/GLRetroShader.kt $J/GLRetroViewData.kt $J/LibretroDroid.java; do
+            echo "===== $f =====" >> out/fichiers-moteur.txt
+            cat "$f" >> out/fichiers-moteur.txt
+            echo >> out/fichiers-moteur.txt
           done
-          ls -la out
+          echo "===== lignes shader de GLRetroView.kt =====" >> out/fichiers-moteur.txt
+          grep -n -i "shader" $J/GLRetroView.kt >> out/fichiers-moteur.txt
+          wc -c out/fichiers-moteur.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: sources-moteur
-          path: out/*
+          name: sources-moteur-kotlin
+          path: out/fichiers-moteur.txt
