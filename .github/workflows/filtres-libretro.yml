@@ -1,0 +1,29 @@
+name: Extraire les filtres libretro
+on:
+  workflow_dispatch:
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cloner les filtres libretro
+        run: git clone --depth 1 https://github.com/libretro/glsl-shaders.git gs
+      - name: Rassembler dans un fichier
+        run: |
+          mkdir out
+          : > out/filtres-libretro.txt
+          for f in gs/crt/shaders/crt-pi.glsl gs/crt/shaders/crt-easymode.glsl; do
+            echo "===== $f =====" >> out/filtres-libretro.txt
+            cat "$f" >> out/filtres-libretro.txt || echo "FICHIER INTROUVABLE" >> out/filtres-libretro.txt
+            echo >> out/filtres-libretro.txt
+          done
+          echo "===== liste du dossier xbr =====" >> out/filtres-libretro.txt
+          ls -la gs/xbr gs/xbr/shaders >> out/filtres-libretro.txt 2>&1 || true
+          echo "===== fichiers scalefx =====" >> out/filtres-libretro.txt
+          find gs -iname "*scalefx*" >> out/filtres-libretro.txt || true
+          echo "===== racine du depot =====" >> out/filtres-libretro.txt
+          ls gs >> out/filtres-libretro.txt
+          wc -c out/filtres-libretro.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: filtres-libretro
+          path: out/filtres-libretro.txt
